@@ -44,7 +44,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.6s;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
     }
 
     .loader-screen.hidden {
@@ -59,7 +59,6 @@
       letter-spacing: 0.18em;
       color: #ffffff;
       text-transform: uppercase;
-      text-shadow: 0 0 35px var(--accent-glow), 0 0 70px var(--accent-glow);
       animation: popPulse 2s infinite ease-in-out;
       background: linear-gradient(135deg, #ffffff 30%, var(--accent) 100%);
       -webkit-background-clip: text;
@@ -459,12 +458,21 @@
     const canvas = document.getElementById('drawCanvas');
     const ctx = canvas.getContext('2d');
 
-    // Dismiss loading screen
-    window.addEventListener('load', () => {
-      setTimeout(() => {
-        document.getElementById('loader').classList.add('hidden');
-      }, 1200);
+    // Fast-dismiss Loader Logic
+    const hideLoader = () => {
+      const loader = document.getElementById('loader');
+      if (loader && !loader.classList.contains('hidden')) {
+        loader.classList.add('hidden');
+      }
+    };
+
+    // Hide loader ~800ms after DOM structure is ready (ignores slow network assets)
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(hideLoader, 800);
     });
+
+    // Safety fallback cap: Guarantees removal after 1.2s max
+    setTimeout(hideLoader, 1200);
 
     function toggleSidebar() {
       const sidebar = document.getElementById('sidebar');
@@ -532,9 +540,4 @@
       document.getElementById('out-title').style.color = state.accentColor;
 
       const outFavs = document.getElementById('out-favs');
-      outFavs.innerHTML = '';
-      if (state.favs.trim()) {
-        state.favs.split(',').map(s => s.trim()).filter(Boolean).forEach(tag => {
-          const span = document.createElement('span');
-          span.className = 'tag-pill';
-          span
+      outFavs.inner
